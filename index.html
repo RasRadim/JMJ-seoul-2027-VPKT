@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JMJ Séoul 2027 - VPKT Madagascar</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1e40af;
+      --accent: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #b91c1c;
+      --success: #15803d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img {
+      height: 52px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      border-radius: 6px;
+      display: none;
+    }
+    .brand-placeholder {
+      height: 52px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    nav button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .hidden { display: none !important; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); }
+    .btn-danger { background: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .photo-preview {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      display: none;
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+    .alert-success { background: #dcfce7; color: var(--success); }
+    .alert-error { background: #fee2e2; color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; }
+    .table-wrap { overflow-x: auto; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat-box .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .stat-box .stat-value { font-size: 1.25rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .stat-box .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img id="siteLogoImg" alt="Logo VPKT JMJ 2027" />
+      <div id="siteLogoFallback" class="brand-placeholder">VPKT • JMJ SÉOUL 2027</div>
+      <div>
+        <div style="font-weight: 700; font-size: 1.05rem;">JMJ Séoul 2027 — Madagascar</div>
+        <div style="font-size: 0.82rem; color: var(--muted);">Portail d'inscription des pèlerins</div>
+      </div>
+    </div>
+    <nav>
+      <button type="button" class="nav-btn active" data-tab="inscription">Inscription</button>
+      <button type="button" class="nav-btn" data-tab="recherche">Suivi / Rectification</button>
+      <button type="button" class="nav-btn" data-tab="admin">Admin & Délégués</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="globalAlert" class="alert hidden"></div>
+
+    <!-- 1. FORMULAIRE D'INSCRIPTION -->
+    <section id="tab-inscription" class="card">
+      <h2>Nouvelle inscription pèlerin</h2>
+      <form id="inscriptionForm">
+        <div class="grid">
+          <div>
+            <label>Photo d'identité *</label>
+            <input type="file" id="photoInput" accept="image/*" required />
+            <img id="photoPreview" class="photo-preview" alt="Aperçu photo d'identité" />
+          </div>
+          <div>
+            <label>Nom *</label>
+            <input type="text" name="Nom" required />
+          </div>
+          <div>
+            <label>Prénoms *</label>
+            <input type="text" name="Prenoms" required />
+          </div>
+          <div>
+            <label>Date de naissance (JJ/MM/AAAA) *</label>
+            <input type="text" name="Date_Naissance" placeholder="ex: 12/08/1999" required />
+          </div>
+          <div>
+            <label>Lieu de naissance</label>
+            <input type="text" name="Lieu_Naissance" />
+          </div>
+          <div>
+            <label>Sexe</label>
+            <select name="Sexe">
+              <option value="">-- Choisir --</option>
+              <option value="Masculin">Masculin</option>
+              <option value="Feminin">Féminin</option>
+            </select>
+          </div>
+          <div>
+            <label>État civil</label>
+            <input type="text" name="Etat_Civil" />
+          </div>
+          <div>
+            <label>Nationalité</label>
+            <input type="text" name="Nationalite" value="Malgache" />
+          </div>
+          <div>
+            <label>Numéro CIN *</label>
+            <input type="text" name="CIN_Numero" required />
+          </div>
+          <div>
+            <label>Date délivrance CIN</label>
+            <input type="text" name="CIN_Date_Delivrance" />
+          </div>
+          <div>
+            <label>Lieu délivrance CIN</label>
+            <input type="text" name="CIN_Lieu_Delivrance" />
+          </div>
+          <div>
+            <label>Numéro Passeport</label>
+            <input type="text" name="Passeport_Numero" />
+          </div>
+          <div>
+            <label>Date délivrance Passeport</label>
+            <input type="text" name="Passeport_Date_Delivrance" />
+          </div>
+          <div>
+            <label>Lieu délivrance Passeport</label>
+            <input type="text" name="Passeport_Lieu_Delivrance" />
+          </div>
+          <div>
+            <label>Religion</label>
+            <input type="text" name="Religion" value="Catholique" />
+          </div>
+          <div>
+            <label>Sacrements</label>
+            <input type="text" name="Sacrements" />
+          </div>
+          <div>
+            <label>Diocèse *</label>
+            <input type="text" name="Diocese" required />
+          </div>
+          <div>
+            <label>Responsabilité Diocèse</label>
+            <input type="text" name="Responsabilite_Diocese" />
+          </div>
+          <div>
+            <label>Paroisse</label>
+            <input type="text" name="Paroisse" />
+          </div>
+          <div>
+            <label>Responsabilité Paroisse</label>
+            <input type="text" name="Responsabilite_Paroisse" />
+          </div>
+          <div>
+            <label>Mouvement</label>
+            <input type="text" name="Mouvement" />
+          </div>
+          <div>
+            <label>Responsabilité Mouvement</label>
+            <input type="text" name="Responsabilite_Mouvement" />
+          </div>
+          <div>
+            <label>Adresse domicile</label>
+            <input type="text" name="Adresse_Domicile" />
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" name="Email" />
+          </div>
+          <div>
+            <label>Téléphone *</label>
+            <input type="text" name="Telephone" required />
+          </div>
+          <div>
+            <label>Profession</label>
+            <input type="text" name="Profession" />
+          </div>
+          <div>
+            <label>Nom du père</label>
+            <input type="text" name="Nom_Pere" />
+          </div>
+          <div>
+            <label>Nom de la mère</label>
+            <input type="text" name="Nom_Mere" />
+          </div>
+          <div>
+            <label>Nom du tuteur</label>
+            <input type="text" name="Nom_Tuteur" />
+          </div>
+          <div>
+            <label>Contact parents / tuteur</label>
+            <input type="text" name="Contact_Parents_Tuteur" />
+          </div>
+          <div>
+            <label>Nom et prénoms conjoint(e)</label>
+            <input type="text" name="Nom_Prenoms_Conjoint" />
+          </div>
+          <div>
+            <label>Taille (T-shirt)</label>
+            <input type="text" name="Taille" placeholder="ex: M, L, XL" />
+          </div>
+          <div>
+            <label>Allergie / Santé</label>
+            <input type="text" name="Allergie" />
+          </div>
+          <div>
+            <label>Langues parlées</label>
+            <input type="text" name="Langues" />
+          </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button type="submit" class="btn">Valider l'inscription</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. RECHERCHE ET RECTIFICATION PÈLERIN -->
+    <section id="tab-recherche" class="card hidden">
+      <h2>Consulter ou rectifier un dossier</h2>
+      <div class="grid">
+        <div>
+          <label>ID Dossier</label>
+          <input type="text" id="lookupId" placeholder="ex: JMJ27-12345" />
+        </div>
+        <div>
+          <label>Numéro CIN (vérification)</label>
+          <input type="text" id="lookupCin" placeholder="Numéro CIN" />
+        </div>
+      </div>
+      <div style="margin-top: 12px;">
+        <button type="button" id="btnLookup" class="btn">Rechercher mon dossier</button>
+      </div>
+
+      <div id="dossierEditor" class="hidden" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
+        <h3>Rectification du dossier <span id="editIdDisplay"></span></h3>
+        <p style="font-size: 0.9rem; color: var(--muted);">
+          Statut : <strong id="editStatutDisplay"></strong> | Total payé : <strong id="editTotalDisplay"></strong> Ar
+        </p>
+        <div class="grid">
+          <div>
+            <label>Nouvelle photo d'identité (optionnel)</label>
+            <input type="file" id="editPhotoInput" accept="image/*" />
+          </div>
+          <div>
+            <label>Téléphone</label>
+            <input type="text" id="editTelephone" />
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" id="editEmail" />
+          </div>
+          <div>
+            <label>Adresse domicile</label>
+            <input type="text" id="editAdresse" />
+          </div>
+          <div>
+            <label>Paroisse</label>
+            <input type="text" id="editParoisse" />
+          </div>
+          <div>
+            <label>Allergie</label>
+            <input type="text" id="editAllergie" />
+          </div>
+        </div>
+        <div style="margin-top: 14px;">
+          <button type="button" id="btnSaveRectif" class="btn btn-accent">Enregistrer la rectification</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ESPACE ADMIN, LOGO & DÉLÉGUÉS DE COMPTE -->
+    <section id="tab-admin" class="card hidden">
+      <h2>Administration & Délégués de compte</h2>
+
+      <div id="adminLoginBox">
+        <div class="grid">
+          <div>
+            <label>Code PIN Super Admin ou Code Délégué</label>
+            <input type="password" id="adminSecretInput" placeholder="Entrez le code d'accès" />
+          </div>
+        </div>
+        <div style="margin-top: 12px;">
+          <button type="button" id="btnAdminLogin" class="btn">Se connecter</button>
+        </div>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <p style="font-size: 0.92rem;">
+          Connecté en tant que : <strong id="adminActorLabel"></strong>
+          (Périmètre : <strong id="adminPerimetreLabel"></strong>)
+        </p>
+
+        <!-- STATISTIQUES FINANCIÈRES & PAR DIOCÈSE -->
+        <div class="card" style="background: #ffffff;">
+          <h3>Tableau de bord — Statistiques & Tranches de paiement</h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Total Pèlerins inscrits</div>
+              <div class="stat-value" id="statTotalPelerins">0</div>
+              <div class="stat-sub" id="statVisaOkCount">0 Visa OK • 0 Validé Évêque</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Tranche 1 encaissée</div>
+              <div class="stat-value" id="statTotalT1">0 Ar</div>
+              <div class="stat-sub" id="statTargetT1">Attendu : 0 Ar</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Tranche 2 encaissée</div>
+              <div class="stat-value" id="statTotalT2">0 Ar</div>
+              <div class="stat-sub" id="statTargetT2">Attendu : 0 Ar</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Total Général collecté</div>
+              <div class="stat-value" id="statTotalGeneral">0 Ar</div>
+              <div class="stat-sub" id="statTargetGeneral">Attendu : 0 Ar</div>
+            </div>
+          </div>
+
+          <h4>Répartition par Diocèse</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Diocèse</th>
+                  <th>Effectif</th>
+                  <th>Tranche 1 payée (Ar)</th>
+                  <th>Tranche 2 payée (Ar)</th>
+                  <th>Total encaissé (Ar)</th>
+                  <th>Reste à recouvrer (Ar)</th>
+                </tr>
+              </thead>
+              <tbody id="dioceseStatsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GESTION DU LOGO DU SITE -->
+        <div class="card" style="background: #f8fafc;">
+          <h3>Logo du site</h3>
+          <div class="grid">
+            <div>
+              <label>Importer une image de logo</label>
+              <input type="file" id="logoFileInput" accept="image/*" />
+            </div>
+            <div>
+              <label>Ou saisir l'URL du logo</label>
+              <input type="text" id="logoUrlInput" placeholder="https://..." />
+            </div>
+          </div>
+          <div style="margin-top: 12px; display: flex; gap: 10px;">
+            <button type="button" id="btnSaveLogo" class="btn btn-accent">Enregistrer le logo</button>
+            <button type="button" id="btnRemoveLogo" class="btn btn-danger">Retirer le logo</button>
+          </div>
+        </div>
+
+        <!-- GESTION DES DÉLÉGUÉS DE COMPTE (SUPER ADMIN UNIQUEMENT) -->
+        <div id="delegatesSection" class="card hidden" style="background: #f8fafc;">
+          <h3>Délégués de compte (co-administrateurs)</h3>
+          <div class="grid">
+            <div>
+              <label>Nom complet du délégué *</label>
+              <input type="text" id="delNom" placeholder="ex: Rakoto Jean" />
+            </div>
+            <div>
+              <label>Email</label>
+              <input type="email" id="delEmail" />
+            </div>
+            <div>
+              <label>Code d'accès délégué *</label>
+              <input type="text" id="delCode" placeholder="ex: DEL-ANT-2027" />
+            </div>
+            <div>
+              <label>Périmètre Diocèse ("Tous" ou nom diocèse)</label>
+              <input type="text" id="delPerimetre" value="Tous" />
+            </div>
+            <div>
+              <label>Statut</label>
+              <select id="delStatut">
+                <option value="Actif">Actif</option>
+                <option value="Inactif">Inactif</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <button type="button" id="btnAddDelegate" class="btn">Ajouter / Mettre à jour le délégué</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nom</th>
+                  <th>Email</th>
+                  <th>Code</th>
+                  <th>Périmètre</th>
+                  <th>Statut</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="delegatesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- LISTE DES INSCRITS, FILTRES, EXPORT CSV & MODIFICATION RAPIDE -->
+        <h3>Dossiers inscrits (<span id="inscritsCount">0</span>)</h3>
+        <div class="toolbar">
+          <input type="text" id="adminSearchInput" placeholder="Filtrer par nom, ID, CIN ou diocèse..." style="max-width: 300px;" oninput="filterAdminTable()" />
+          <select id="adminDioceseFilter" style="max-width: 210px;" onchange="filterAdminTable()">
+            <option value="">Tous les diocèses</option>
+          </select>
+          <select id="adminStatusFilter" style="max-width: 210px;" onchange="filterAdminTable()">
+            <option value="">Tous les statuts</option>
+            <option value="En attente de validation">En attente de validation</option>
+            <option value="Validé Paroisse/VDKT">Validé Paroisse/VDKT</option>
+            <option value="Validé Diocèse">Validé Diocèse</option>
+            <option value="Validé Évêque">Validé Évêque</option>
+            <option value="Passeport / Visa en cours">Passeport / Visa en cours</option>
+            <option value="Visa OK">Visa OK</option>
+          </select>
+          <button type="button" class="btn btn-accent" onclick="exportAdminCsv()">Exporter CSV (Excel)</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Dossier</th>
+                <th>Photo</th>
+                <th>Pèlerin & Diocèse</th>
+                <th>Statut_Dossier</th>
+                <th>Tranche 1 (Ar)</th>
+                <th>Tranche 2 (Ar)</th>
+                <th>Total (Ar)</th>
+                <th>Notes_Admin</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="inscritsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "REMPLACER_PAR_L_URL_DE_VOTRE_WEB_APP_APPS_SCRIPT";
+    const TARIF_T1 = 9531000;
+    const TARIF_T2 = 7375000;
+    const TARIF_TOTAL = 16906000;
+
+    let currentPhotoBase64 = "";
+    let currentEditPhotoBase64 = "";
+    let currentLogoBase64 = "";
+    let adminSecret = "";
+    let adminRole = "";
+    let loadedRecord = null;
+    let adminRecordsCache = [];
+    let filteredAdminRecords = [];
+
+    function showAlert(msg, type = "success") {
+      const el = document.getElementById("globalAlert");
+      el.textContent = msg;
+      el.className = "alert alert-" + (type === "error" ? "error" : "success");
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applyLogoToHeader(logoSrc) {
+      const img = document.getElementById("siteLogoImg");
+      const fallback = document.getElementById("siteLogoFallback");
+      if (logoSrc && logoSrc.trim() !== "") {
+        img.src = logoSrc;
+        img.style.display = "block";
+        fallback.style.display = "none";
+      } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
+        fallback.style.display = "flex";
+      }
+    }
+
+    async function loadSiteConfig() {
+      try {
+        const res = await fetch(API_URL + "?action=getConfig");
+        const json = await res.json();
+        if (json.status === "success" && json.logo) {
+          currentLogoBase64 = json.logo;
+          applyLogoToHeader(json.logo);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["inscription", "recherche", "admin"].forEach(tab => {
+          document.getElementById("tab-" + tab).classList.toggle("hidden", tab !== target);
+        });
+      });
+    });
+
+    document.getElementById("photoInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentPhotoBase64 = await fileToBase64(file);
+      const preview = document.getElementById("photoPreview");
+      preview.src = currentPhotoBase64;
+      preview.style.display = "block";
+    });
+
+    document.getElementById("editPhotoInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentEditPhotoBase64 = await fileToBase64(file);
+    });
+
+    document.getElementById("inscriptionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentPhotoBase64) {
+        showAlert("Veuillez ajouter une photo d'identité.", "error");
+        return;
+      }
+
+      const formData = new FormData(e.target);
+      const data = {};
+      formData.forEach((v, k) => data[k] = v);
+      data.Photo_Identite = currentPhotoBase64;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "create", data })
+        });
+        const json = await res.json();
+        if (json.status === "success") {
+          showAlert("Inscription enregistrée ! Numéro de dossier : " + json.id, "success");
+          e.target.reset();
+          currentPhotoBase64 = "";
+          document.getElementById("photoPreview").style.display = "none";
+        } else {
+          showAlert(json.message || "Erreur lors de l'inscription.", "error");
+        }
+      } catch (err) {
+        showAlert("Erreur réseau : " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btnLookup").addEventListener("click", async () => {
+      const id = document.getElementById("lookupId").value.trim();
+      const cin = document.getElementById("lookupCin").value.trim();
+      try {
+        const url = `${API_URL}?action=get&id=${encodeURIComponent(id)}&cin=${encodeURIComponent(cin)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status !== "success") {
+          showAlert(json.message || "Dossier introuvable.", "error");
+          return;
+        }
+        loadedRecord = json.data;
+        currentEditPhotoBase64 = "";
+        document.getElementById("editIdDisplay").textContent = loadedRecord.ID_Dossier;
+        document.getElementById("editStatutDisplay").textContent = loadedRecord.Statut_Dossier || "";
+        document.getElementById("editTotalDisplay").textContent = loadedRecord.Total_Paye_Ar || 0;
+        document.getElementById("editTelephone").value = loadedRecord.Telephone || "";
+        document.getElementById("editEmail").value = loadedRecord.Email || "";
+        document.getElementById("editAdresse").value = loadedRecord.Adresse_Domicile || "";
+        document.getElementById("editParoisse").value = loadedRecord.Paroisse || "";
+        document.getElementById("editAllergie").value = loadedRecord.Allergie || "";
+        document.getElementById("dossierEditor").classList.remove("hidden");
+      } catch (err) {
+        showAlert("Erreur lors de la recherche : " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btnSaveRectif").addEventListener("click", async () => {
+      if (!loadedRecord) return;
+      const cin = document.getElementById("lookupCin").value.trim();
+      const data = {
+        Telephone: document.getElementById("editTelephone").value,
+        Email: document.getElementById("editEmail").value,
+        Adresse_Domicile: document.getElementById("editAdresse").value,
+        Paroisse: document.getElementById("editParoisse").value,
+        Allergie: document.getElementById("editAllergie").value
+      };
+      if (currentEditPhotoBase64) data.Photo_Identite = currentEditPhotoBase64;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "update",
+            id: loadedRecord.ID_Dossier,
+            verifyCin: cin,
+            data
+          })
+        });
+        const json = await res.json();
+        showAlert(json.message, json.status === "success" ? "success" : "error");
+      } catch (err) {
+        showAlert("Erreur : " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btnAdminLogin").addEventListener("click", async () => {
+      adminSecret = document.getElementById("adminSecretInput").value.trim();
+      if (!adminSecret) return;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "list", pin: adminSecret })
+        });
+        const json = await res.json();
+        if (json.status !== "success") {
+          showAlert(json.message || "Accès refusé.", "error");
+          return;
+        }
+
+        adminRole = json.role;
+        document.getElementById("adminLoginBox").classList.add("hidden");
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        document.getElementById("adminActorLabel").textContent = json.actor;
+        document.getElementById("adminPerimetreLabel").textContent = json.perimetre || "Tous";
+
+        renderInscritsTable(json.data || []);
+
+        if (adminRole === "SUPER_ADMIN") {
+          document.getElementById("delegatesSection").classList.remove("hidden");
+          await loadDelegates();
+        }
+      } catch (err) {
+        showAlert("Erreur connexion : " + err.message, "error");
+      }
+    });
+
+    function updateDashboardStats(rows) {
+      const list = rows || [];
+      const count = list.length;
+
+      let sumT1 = 0;
+      let sumT2 = 0;
+      let sumTotal = 0;
+      let visaOk = 0;
+      let valideEveque = 0;
+
+      const byDiocese = {};
+
+      list.forEach(r => {
+        const t1 = Number(r.Tranche1_Payee_Ar || 0);
+        const t2 = Number(r.Tranche2_Payee_Ar || 0);
+        const tot = Number(r.Total_Paye_Ar ?? (t1 + t2));
+        const st = String(r.Statut_Dossier || "").trim();
+
+        sumT1 += t1;
+        sumT2 += t2;
+        sumTotal += tot;
+
+        if (st === "Visa OK") visaOk++;
+        if (st === "Validé Évêque") valideEveque++;
+
+        const dName = String(r.Diocese || "Non précisé").trim() || "Non précisé";
+        if (!byDiocese[dName]) {
+          byDiocese[dName] = { count: 0, t1: 0, t2: 0, total: 0 };
+        }
+        byDiocese[dName].count++;
+        byDiocese[dName].t1 += t1;
+        byDiocese[dName].t2 += t2;
+        byDiocese[dName].total += tot;
+      });
+
+      document.getElementById("statTotalPelerins").textContent = count;
+      document.getElementById("statVisaOkCount").textContent = `${visaOk} Visa OK • ${valideEveque} Validé Évêque`;
+
+      document.getElementById("statTotalT1").textContent = sumT1.toLocaleString("fr-FR") + " Ar";
+      document.getElementById("statTargetT1").textContent = `Attendu : ${(count * TARIF_T1).toLocaleString("fr-FR")} Ar`;
+
+      document.getElementById("statTotalT2").textContent = sumT2.toLocaleString("fr-FR") + " Ar";
+      document.getElementById("statTargetT2").textContent = `Attendu : ${(count * TARIF_T2).toLocaleString("fr-FR")} Ar`;
+
+      document.getElementById("statTotalGeneral").textContent = sumTotal.toLocaleString("fr-FR") + " Ar";
+      document.getElementById("statTargetGeneral").textContent = `Attendu : ${(count * TARIF_TOTAL).toLocaleString("fr-FR")} Ar`;
+
+      const dBody = document.getElementById("dioceseStatsBody");
+      dBody.innerHTML = "";
+      const dioceseNames = Object.keys(byDiocese).sort((a, b) => a.localeCompare(b));
+
+      dioceseNames.forEach(d => {
+        const item = byDiocese[d];
+        const expected = item.count * TARIF_TOTAL;
+        const reste = Math.max(expected - item.total, 0);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${d}</strong></td>
+          <td>${item.count}</td>
+          <td>${item.t1.toLocaleString("fr-FR")}</td>
+          <td>${item.t2.toLocaleString("fr-FR")}</td>
+          <td><strong>${item.total.toLocaleString("fr-FR")}</strong></td>
+          <td>${reste.toLocaleString("fr-FR")}</td>
+        `;
+        dBody.appendChild(tr);
+      });
+
+      const select = document.getElementById("adminDioceseFilter");
+      const currentVal = select.value;
+      select.innerHTML = `<option value="">Tous les diocèses</option>` +
+        dioceseNames.map(d => `<option value="${d}" ${d === currentVal ? "selected" : ""}>${d}</option>`).join("");
+    }
+
+    window.filterAdminTable = function() {
+      const q = document.getElementById("adminSearchInput").value.trim().toLowerCase();
+      const dFilter = document.getElementById("adminDioceseFilter").value.trim().toLowerCase();
+      const sFilter = document.getElementById("adminStatusFilter").value.trim().toLowerCase();
+
+      filteredAdminRecords = adminRecordsCache.filter(r => {
+        const matchD = !dFilter || String(r.Diocese || "").trim().toLowerCase() === dFilter;
+        const matchS = !sFilter || String(r.Statut_Dossier || "").trim().toLowerCase() === sFilter;
+        const haystack = [
+          r.ID_Dossier, r.Nom, r.Prenoms, r.CIN_Numero, r.Diocese, r.Paroisse, r.Telephone
+        ].join(" ").toLowerCase();
+        const matchQ = !q || haystack.includes(q);
+        return matchD && matchS && matchQ;
+      });
+
+      renderFilteredRows(filteredAdminRecords);
+    };
+
+    function renderInscritsTable(rows) {
+      adminRecordsCache = rows || [];
+      filteredAdminRecords = [...adminRecordsCache];
+      updateDashboardStats(adminRecordsCache);
+      renderFilteredRows(filteredAdminRecords);
+    }
+
+    function renderFilteredRows(rows) {
+      document.getElementById("inscritsCount").textContent = rows.length;
+      const tbody = document.getElementById("inscritsTableBody");
+      tbody.innerHTML = "";
+
+      const statuses = [
+        "En attente de validation",
+        "Validé Paroisse/VDKT",
+        "Validé Diocèse",
+        "Validé Évêque",
+        "Passeport / Visa en cours",
+        "Visa OK"
+      ];
+
+      rows.forEach((r) => {
+        const realIdx = adminRecordsCache.findIndex(item => item.ID_Dossier === r.ID_Dossier);
+        const tr = document.createElement("tr");
+        const photoCell = r.Photo_Identite_Url
+          ? `<img src="${r.Photo_Identite_Url}" alt="Photo" style="width:42px;height:42px;object-fit:cover;border-radius:4px;" />`
+          : "-";
+
+        const currentStatut = r.Statut_Dossier || "En attente de validation";
+        const statusOptions = statuses
+          .map(s => `<option value="${s}" ${s === currentStatut ? "selected" : ""}>${s}</option>`)
+          .join("");
+
+        const t1 = Number(r.Tranche1_Payee_Ar || 0);
+        const t2 = Number(r.Tranche2_Payee_Ar || 0);
+        const total = Number(r.Total_Paye_Ar ?? (t1 + t2));
+
+        tr.innerHTML = `
+          <td><strong>${r.ID_Dossier || ""}</strong></td>
+          <td>${photoCell}</td>
+          <td>
+            <div><strong>${r.Nom || ""} ${r.Prenoms || ""}</strong></div>
+            <div style="font-size:0.8rem;color:#64748b;">${r.Diocese || ""} • CIN: ${r.CIN_Numero || ""}</div>
+          </td>
+          <td>
+            <select id="statut_${realIdx}" style="min-width:165px;">
+              ${statusOptions}
+            </select>
+          </td>
+          <td>
+            <input type="number" id="t1_${realIdx}" value="${t1}" min="0" step="1000" style="width:115px;" oninput="recalcRowTotal(${realIdx})" />
+          </td>
+          <td>
+            <input type="number" id="t2_${realIdx}" value="${t2}" min="0" step="1000" style="width:115px;" oninput="recalcRowTotal(${realIdx})" />
+          </td>
+          <td>
+            <strong id="total_${realIdx}">${total.toLocaleString("fr-FR")}</strong>
+          </td>
+          <td>
+            <input type="text" id="notes_${realIdx}" value="${String(r.Notes_Admin || "").replace(/"/g, "&quot;")}" placeholder="Notes admin..." style="min-width:150px;" />
+          </td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-accent btn-sm" id="btnSaveRow_${realIdx}" onclick="saveQuickRow(${realIdx})">Enregistrer</button>
+            <button type="button" class="btn btn-sm" onclick="printPilgrimSheet(${realIdx})">Fiche</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.recalcRowTotal = function(idx) {
+      const t1 = Number(document.getElementById("t1_" + idx).value || 0);
+      const t2 = Number(document.getElementById("t2_" + idx).value || 0);
+      document.getElementById("total_" + idx).textContent = (t1 + t2).toLocaleString("fr-FR");
+    };
+
+    window.saveQuickRow = async function(idx) {
+      const record = adminRecordsCache[idx];
+      if (!record) return;
+
+      const btn = document.getElementById("btnSaveRow_" + idx);
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "...";
+
+      const payloadData = {
+        Statut_Dossier: document.getElementById("statut_" + idx).value,
+        Tranche1_Payee_Ar: Number(document.getElementById("t1_" + idx).value || 0),
+        Tranche2_Payee_Ar: Number(document.getElementById("t2_" + idx).value || 0),
+        Notes_Admin: document.getElementById("notes_" + idx).value
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "adminQuickUpdate",
+            pin: adminSecret,
+            id: record.ID_Dossier,
+            data: payloadData
+          })
+        });
+        const json = await res.json();
+        if (json.status === "success") {
+          if (json.data) {
+            adminRecordsCache[idx] = json.data;
+            updateDashboardStats(adminRecordsCache);
+            document.getElementById("total_" + idx).textContent =
+              Number(json.data.Total_Paye_Ar || 0).toLocaleString("fr-FR");
+          }
+          showAlert(json.message, "success");
+        } else {
+          showAlert(json.message || "Erreur lors de la mise à jour.", "error");
+        }
+      } catch (err) {
+        showAlert("Erreur réseau : " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    };
+
+    window.exportAdminCsv = function() {
+      const list = filteredAdminRecords.length ? filteredAdminRecords : adminRecordsCache;
+      if (!list.length) {
+        showAlert("Aucune donnée à exporter.", "error");
+        return;
+      }
+
+      const cols = [
+        "ID_Dossier", "Date_Inscription", "Statut_Dossier", "Nom", "Prenoms",
+        "Date_Naissance", "Lieu_Naissance", "Sexe", "Etat_Civil", "Nationalite",
+        "CIN_Numero", "CIN_Date_Delivrance", "CIN_Lieu_Delivrance",
+        "Passeport_Numero", "Passeport_Date_Delivrance", "Passeport_Lieu_Delivrance",
+        "Religion", "Sacrements", "Diocese", "Responsabilite_Diocese",
+        "Paroisse", "Responsabilite_Paroisse", "Mouvement", "Responsabilite_Mouvement",
+        "Adresse_Domicile", "Email", "Telephone", "Profession",
+        "Nom_Pere", "Nom_Mere", "Nom_Tuteur", "Contact_Parents_Tuteur",
+        "Nom_Prenoms_Conjoint", "Taille", "Allergie", "Langues",
+        "Tranche1_Payee_Ar", "Tranche2_Payee_Ar", "Total_Paye_Ar", "Notes_Admin",
+        "Photo_Identite_Url"
+      ];
+
+      const escapeCsv = (val) => {
+        const str = String(val === null || val === undefined ? "" : val).replace(/"/g, '""');
+        return `"${str}"`;
+      };
+
+      const csvLines = [
+        cols.join(";"),
+        ...list.map(row => cols.map(c => escapeCsv(row[c])).join(";"))
+      ];
+
+      const csvContent = "\uFEFF" + csvLines.join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `Inscriptions_JMJ_Seoul_2027_${dateStamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+
+    window.printPilgrimSheet = function(idx) {
+      const r = adminRecordsCache[idx];
+      if (!r) return;
+
+      const t1 = Number(r.Tranche1_Payee_Ar || 0);
+      const t2 = Number(r.Tranche2_Payee_Ar || 0);
+      const total = Number(r.Total_Paye_Ar ?? (t1 + t2));
+      const reste = Math.max(TARIF_TOTAL - total, 0);
+
+      const logoHtml = currentLogoBase64
+        ? `<img src="${currentLogoBase64}" style="height:64px;max-width:160px;object-fit:contain;" />`
+        : `<div style="font-weight:800;font-size:18px;color:#1e3a8a;">VPKT MADAGASCAR</div>`;
+
+      const photoHtml = r.Photo_Identite_Url
+        ? `<img src="${r.Photo_Identite_Url}" style="width:120px;height:140px;object-fit:cover;border:1px solid #94a3b8;border-radius:6px;" />`
+        : `<div style="width:120px;height:140px;border:1px dashed #94a3b8;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;">Photo d'identité</div>`;
+
+      const win = window.open("", "_blank", "width=850,height=950");
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Fiche Pèlerin - ${r.ID_Dossier}</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; margin: 24px; font-size: 13px; }
+            .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 18px; }
+            .identity-box { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+            h1 { font-size: 18px; margin: 0 0 4px 0; color: #1e3a8a; }
+            h2 { font-size: 14px; background: #eff6ff; color: #1e3a8a; padding: 6px 10px; margin: 16px 0 8px 0; border-left: 4px solid #1e3a8a; }
+            table { width: 100%; border-collapse: collapse; }
+            td { border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; }
+            td.lbl { background: #f8fafc; font-weight: bold; width: 22%; }
+            .badge { display: inline-block; padding: 4px 10px; background: #dbeafe; color: #1e3a8a; font-weight: bold; border-radius: 4px; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="no-print" style="margin-bottom:14px;text-align:right;">
+            <button onclick="window.print()" style="padding:8px 16px;background:#1e3a8a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Imprimer / Enregistrer PDF</button>
+          </div>
+          <div class="top">
+            <div>${logoHtml}</div>
+            <div style="text-align:right;">
+              <h1>FICHE INDIVIDUELLE DU PÈLERIN</h1>
+              <div>JMJ Séoul 2027 — VPKT Madagascar</div>
+              <div style="margin-top:6px;"><span class="badge">Dossier : ${r.ID_Dossier}</span></div>
+            </div>
+          </div>
+
+          <div class="identity-box">
+            <div style="flex:1;">
+              <table>
+                <tr><td class="lbl">Nom</td><td>${r.Nom || ""}</td><td class="lbl">Prénoms</td><td>${r.Prenoms || ""}</td></tr>
+                <tr><td class="lbl">Date naissance</td><td>${r.Date_Naissance || ""}</td><td class="lbl">Lieu naissance</td><td>${r.Lieu_Naissance || ""}</td></tr>
+                <tr><td class="lbl">Sexe</td><td>${r.Sexe || ""}</td><td class="lbl">État civil</td><td>${r.Etat_Civil || ""}</td></tr>
+                <tr><td class="lbl">Nationalité</td><td>${r.Nationalite || ""}</td><td class="lbl">Statut dossier</td><td><strong>${r.Statut_Dossier || ""}</strong></td></tr>
+              </table>
+            </div>
+            <div>${photoHtml}</div>
+          </div>
+
+          <h2>1. Pièces d'identité</h2>
+          <table>
+            <tr><td class="lbl">N° CIN</td><td>${r.CIN_Numero || ""}</td><td class="lbl">Délivré le / à</td><td>${r.CIN_Date_Delivrance || ""} ${r.CIN_Lieu_Delivrance ? "(" + r.CIN_Lieu_Delivrance + ")" : ""}</td></tr>
+            <tr><td class="lbl">N° Passeport</td><td>${r.Passeport_Numero || ""}</td><td class="lbl">Délivré le / à</td><td>${r.Passeport_Date_Delivrance || ""} ${r.Passeport_Lieu_Delivrance ? "(" + r.Passeport_Lieu_Delivrance + ")" : ""}</td></tr>
+          </table>
+
+          <h2>2. Rattachement Ecclésial</h2>
+          <table>
+            <tr><td class="lbl">Diocèse</td><td>${r.Diocese || ""}</td><td class="lbl">Resp. Diocèse</td><td>${r.Responsabilite_Diocese || ""}</td></tr>
+            <tr><td class="lbl">Paroisse</td><td>${r.Paroisse || ""}</td><td class="lbl">Resp. Paroisse</td><td>${r.Responsabilite_Paroisse || ""}</td></tr>
+            <tr><td class="lbl">Mouvement</td><td>${r.Mouvement || ""}</td><td class="lbl">Resp. Mouvement</td><td>${r.Responsabilite_Mouvement || ""}</td></tr>
+            <tr><td class="lbl">Religion</td><td>${r.Religion || ""}</td><td class="lbl">Sacrements</td><td>${r.Sacrements || ""}</td></tr>
+          </table>
+
+          <h2>3. Coordonnées & Famille</h2>
+          <table>
+            <tr><td class="lbl">Adresse</td><td>${r.Adresse_Domicile || ""}</td><td class="lbl">Profession</td><td>${r.Profession || ""}</td></tr>
+            <tr><td class="lbl">Téléphone</td><td>${r.Telephone || ""}</td><td class="lbl">Email</td><td>${r.Email || ""}</td></tr>
+            <tr><td class="lbl">Père</td><td>${r.Nom_Pere || ""}</td><td class="lbl">Mère</td><td>${r.Nom_Mere || ""}</td></tr>
+            <tr><td class="lbl">Tuteur</td><td>${r.Nom_Tuteur || ""}</td><td class="lbl">Contact Urgence</td><td>${r.Contact_Parents_Tuteur || ""}</td></tr>
+            <tr><td class="lbl">Conjoint(e)</td><td>${r.Nom_Prenoms_Conjoint || ""}</td><td class="lbl">Taille / Allergie</td><td>${r.Taille || "-"} / ${r.Allergie || "Aucune"}</td></tr>
+          </table>
+
+          <h2>4. Situation Financière (Fandaminana VPKT)</h2>
+          <table>
+            <tr>
+              <td class="lbl">Tranche 1 payée</td><td>${t1.toLocaleString("fr-FR")} Ar</td>
+              <td class="lbl">Tranche 2 payée</td><td>${t2.toLocaleString("fr-FR")} Ar</td>
+            </tr>
+            <tr>
+              <td class="lbl">Total payé</td><td><strong>${total.toLocaleString("fr-FR")} Ar</strong></td>
+              <td class="lbl">Reste à payer (sur 16 906 000 Ar)</td><td><strong>${reste.toLocaleString("fr-FR")} Ar</strong></td>
+            </tr>
+          </table>
+
+          <div style="margin-top:28px;display:flex;justify-content:space-between;font-size:12px;">
+            <div>Date d'inscription : ${r.Date_Inscription || ""}</div>
+            <div>Visa & Cachet VPKT / Diocèse : ________________________</div>
+          </div>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    };
+
+    document.getElementById("logoFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentLogoBase64 = await fileToBase64(file);
+    });
+
+    async function saveLogoValue(logoVal) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "updateLogo", pin: adminSecret, logo: logoVal })
+      });
+      const json = await res.json();
+      if (json.status === "success") {
+        currentLogoBase64 = logoVal;
+        applyLogoToHeader(logoVal);
+        showAlert(json.message, "success");
+      } else {
+        showAlert(json.message, "error");
+      }
+    }
+
+    document.getElementById("btnSaveLogo").addEventListener("click", async () => {
+      const urlVal = document.getElementById("logoUrlInput").value.trim();
+      await saveLogoValue(urlVal || currentLogoBase64);
+    });
+
+    document.getElementById("btnRemoveLogo").addEventListener("click", async () => {
+      document.getElementById("logoUrlInput").value = "";
+      await saveLogoValue("");
+    });
+
+    async function loadDelegates() {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "listDelegates", pin: adminSecret })
+      });
+      const json = await res.json();
+      if (json.status === "success") renderDelegatesTable(json.delegates || []);
+    }
+
+    function renderDelegatesTable(list) {
+      const tbody = document.getElementById("delegatesTableBody");
+      tbody.innerHTML = "";
+      list.forEach(d => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${d.ID_Delegue}</td>
+          <td>${d.Nom_Complet}</td>
+          <td>${d.Email || ""}</td>
+          <td>${d.Code_Acces}</td>
+          <td>${d.Perimetre_Diocese}</td>
+          <td>${d.Statut}</td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="removeDelegate('${d.ID_Delegue}')">Supprimer</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("btnAddDelegate").addEventListener("click", async () => {
+      const delegate = {
+        Nom_Complet: document.getElementById("delNom").value.trim(),
+        Email: document.getElementById("delEmail").value.trim(),
+        Code_Acces: document.getElementById("delCode").value.trim(),
+        Perimetre_Diocese: document.getElementById("delPerimetre").value.trim() || "Tous",
+        Statut: document.getElementById("delStatut").value
+      };
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveDelegate", pin: adminSecret, delegate })
+      });
+      const json = await res.json();
+      if (json.status === "success") {
+        renderDelegatesTable(json.delegates || []);
+        showAlert(json.message, "success");
+      } else {
+        showAlert(json.message, "error");
+      }
+    });
+
+    window.removeDelegate = async function(id) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "deleteDelegate", pin: adminSecret, id })
+      });
+      const json = await res.json();
+      if (json.status === "success") {
+        renderDelegatesTable(json.delegates || []);
+        showAlert(json.message, "success");
+      } else {
+        showAlert(json.message, "error");
+      }
+    };
+
+    loadSiteConfig();
+  </script>
+</body>
+</html>
